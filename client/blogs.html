@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <link rel="stylesheet" href="./styles.css"> 
+</head>
+<body>
+    <div id="app">
+        <header-component></header-component>
+        <main>
+            <div class="bloghead"></div>
+            <div class="search">
+                <form action="/searchblog">
+                    <div class="row d-flex justify-content-center">
+
+                        <div class="col-md-8">
+  
+                          <div class="search">
+                            <i class="fa fa-search"></i>
+                            <div class="d-block">
+                            <input type="text" class="form-control" placeholder="Travel ?" id="searchBox">
+                            <div id="searchResults" class="searchResults">
+                                
+                            </div>
+                            </div>
+                          </div>
+                          
+                        </div>
+                        
+                      </div>
+                </form>
+            </div>
+            <div class="w-75 d-flex justify-content-between m-auto mt-4">
+            <div class="searchResult" id="searchResult">
+                
+            </div>
+            <div class="createBlog">
+                <a href="/createBlog"> <button type="button" class="btn btn-primary btn-lg">+ Create New</button></a>
+            </div>
+        </div>
+          <div class="blogBox">
+            <div class="categories">
+                <div class="categoryHeader d-flex justify-content-around">
+                    <ul class="d-flex justify-content-evenly w-60" id="category">
+                        
+                    </ul>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle" onclick="show()" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                          Filter
+                        </button>
+                        
+                        <ul class="dropdown-tag" id="dropdown-menu">
+                            
+                          <li><a class="dropdown-item" onclick='titl("title")' href="#">Title</a></li>
+                          <li><a class="dropdown-item" onclick='titl("time")' href="#">Time</a></li>
+                          <li><a class="dropdown-item" onclick='titl("author")' href="#">Author</a></li>
+                            
+                        </ul>
+                        
+                    </div>
+            </div>
+            <div class="blogsList" id="blogsList">
+                  <!--  -->
+            
+                  
+                 <!----->
+                 </div>
+         </div>
+        </main>
+        <footer-component></footer-component>
+  
+    </div>
+    <script src="./header.js"></script>
+    <script src="./footer.js"></script> 
+    <script>
+        new Vue({
+            el:"#app",
+        })
+        function get(){
+            if(urlParams.get('category')) return urlParams.get('category');
+            else return 0;
+        }
+        function show() {
+            var dropdown = document.getElementById('dropdown-menu');
+            var display = window.getComputedStyle(dropdown).display;
+        
+            if (display == "none") {
+                dropdown.style.display = "block";  // Show the dropdown
+            } else {
+                dropdown.style.display = "none";   // Hide the dropdown
+            }
+        }
+        const urlParams = new URLSearchParams(window.location.search)||'';
+        const userid=urlParams.get('value');
+        console.log(userid);
+        try{
+            fetch('/api/allCategories').then(res=>res.json()).then(result=>{
+                if(result){
+                    document.getElementById('category').innerHTML=`<a href="blogs?value=${userid}&category=0" style=" text-decoration: none;"><li class="cat-header">All</li></a>`;
+                    result.forEach(categories=>{
+                        
+                        document.getElementById('category').innerHTML+=`<a href="blogs?value=${userid}&category=${categories.categoryID}" style=" text-decoration: none;"><li class="cat-header" >${categories.categoryName}</li></a>`;
+                    })
+                }
+            })
+        }catch(err) {console.log(err);}
+       
+        fetch('/api/allUser').then(res=>res.json()).then(users=>{
+            
+            document.getElementById('blogsList').innerHTML="";
+            if(users){
+                users.forEach(user=>{
+                    fetch('/api/alluser_blog').then(res=>res.json()).then(user_blogs=>{
+                        if(user_blogs){
+                            user_blogs.forEach(user_blog=>{
+                                if(user.userID==user_blog.userID){
+                                   console.log(get());
+                                    fetch(`/api/allBlogs?categoryValue=${get()}`).then(res=>res.json()).then(blogs=>{
+                                        if(blogs){
+                                            
+                                            blogs.forEach(blogData=>{
+                                                blogData.forEach(blog=>{
+                                                    if(blog.blogID==user_blog.blogID){
+                                                        document.getElementById('blogsList').innerHTML+=`<a href="blogDetail?value=${blog.blogID}&userid=${userid}"><div class="card" style="width: 18rem;">
+                                                            <img class="imgcard card-img-top" src="/${blog.blogImage}" alt="Card image cap">
+                                                            <div class="blogDetail">
+                                                                <div id="name">${blog.blogTitle}</div>
+                                                                <div class="function">
+                                                                    <div class="d-flex ">
+                                                                        <div id="like"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-heart-fill mr-5" viewBox="0 0 16 16">
+                                                                        <path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314"/>
+                                                                        </svg></div><div id="likecount">5</div>
+                                                                    </div>
+                                                                    <div class="d-flex">
+                                                                        <div class="view mr-5" value="${blog.blogID}" style="margin-left:15%;">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-eye-fill mr-5" viewBox="0 0 16 16">
+                                                                                <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                                                                                <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+                                                                              </svg></div><div class="viewcount${blog.blogID}" id="viewcount"></div>
+                                                                    </div>
+                                                                </div>       
+                                                                </div>
+                                                          </div></a>`;
+                                                          fetch('/api/allViewCount').then(res=>res.json()).then(view=>{
+                                                            if(view){
+                                                                view.forEach(viewcount=>{
+                                                                    if(viewcount.blogID==blog.blogID){
+                                                                       document.querySelector(`.viewcount${viewcount.blogID}`).textContent=viewcount.viewCount;
+                                                                    }
+                                                                })
+                                                             }
+                                                            })
+                                                        
+                                                        }  
+                                                })
+                                                  
+                                            })
+                                        }
+                                    })
+                                }
+                                
+                                
+                            })
+                        }else{
+                            document.getElementById('blogList').innerHTML="<h1>No Blogs are Aviable</h1>";
+                        }
+                    })
+                })
+            }
+        })
+        
+            fetch(`/api/searchCategory?value=${get()}`).then(res=>res.json()).then(categories=>{
+                document.getElementById('searchResult').innerText=categories;
+            })
+        
+        function titl(value){
+            if(value){
+            const category=get();
+            document.getElementById('blogsList').innerHTML="";
+            try{
+                if(value=="title"){
+                fetch(`/api/sortedTitle?categoryValue=${category}`).then(res=>res.json()).then(blogs=>{
+                    if(blogs){
+                        blogs.forEach(blogData=>{
+                           
+                            blogData.forEach(blog=>{
+                                fetch('/api/alluser_blog').then(res=>res.json()).then(user_blogs=>{
+                                    if(user_blogs){
+                                        user_blogs.forEach(user_blog=>{
+                                            if(user_blog.blogID==blog.blogID){
+                                                fetch('/api/allUser').then(res=>res.json()).then(users=>{
+                                                    if(users){
+                                                        users.forEach(user=>{
+                                                            if(user.userID==user_blog.userID){
+                                                                document.getElementById('blogsList').innerHTML+=`<a href="blogDetail?userid=${userid}&value=${blog.blogID}"><div class="card" style="width: 18rem;">
+                                                                    <img class="imgcard card-img-top" src="/${blog.blogImage}" alt="Card image cap">
+                                                                    <div class="blogDetail">
+                                                                        <div id="name">${blog.blogTitle}</div>
+                                                                        <div class="function">
+                                                                            <div class="d-flex mr-5">
+                                                                                <div id="like"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-heart-fill" viewBox="0 0 16 16">
+                                                                                <path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314"/>
+                                                                                </svg></div><div id="likecount">5</div>
+                                                                            </div>
+                                                                            <div class="d-flex pl-2">
+                                                                                <div id="view" value=${blog.blogID} style="margin-left:15%;">
+                                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                                                                                        <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                                                                                        <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+                                                                                      </svg></div><div id="viewcount" class="viewcount${blog.blogID}">20</div>
+                                                                            </div>
+                                                                        </div>       
+                                                                        </div>
+                                                                  </div></a>`
+                                                                  fetch('/api/allViewCount').then(res=>res.json()).then(view=>{
+                                                                    if(view){
+                                                                        view.forEach(viewcount=>{
+                                                                            if(viewcount.blogID==blog.blogID){
+                                                                               document.querySelector(`.viewcount${viewcount.blogID}`).textContent=viewcount.viewCount;
+                                                                            }
+                                                                        })
+                                                                     }
+                                                                })
+                                                            }
+                                                        })
+                                                    }
+                                                })
+                                            }
+                                        })
+                                    }
+                                })
+                            })
+                        })
+                    }
+                })
+            }else if(value=="time"){
+                
+                    fetch(`/api/sortedAllBlogs?categoryValue=${category}`).then(res=>res.json()).then(blogs=>{
+                        if(blogs){
+                            blogs.forEach(blog=>{
+                                fetch('/api/alluser_blog').then(res=>res.json()).then(user_blogs=>{
+                                    if(user_blogs){
+                                        user_blogs.forEach(user_blog=>{
+                                            if(user_blog.blogID==blog.blog.blogID){
+                                                fetch('/api/allUser').then(res=>res.json()).then(users=>{
+                                                    if(users){
+                                                        users.forEach(user=>{
+                                                            if(user.userID==user_blog.userID){
+                                                                document.getElementById('blogsList').innerHTML+=`<a href="blogDetail?userid=${userid}&value=${blog.blogID}"><div class="card" style="width: 18rem;">
+                                                                    <img class="imgcard card-img-top" src="/${blog.blog.blogImage}" alt="Card image cap">
+                                                                    <div class="blogDetail">
+                                                                        <div id="name">${blog.blogTitle}</div>
+                                                                        <div class="function">
+                                                                            <div class="d-flex mr-5">
+                                                                                <div id="like"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-heart-fill" viewBox="0 0 16 16">
+                                                                                <path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314"/>
+                                                                                </svg></div><div id="likecount">5</div>
+                                                                            </div>
+                                                                            <div class="d-flex pl-2">
+                                                                                <div id="view" value=${blog.blog.blogID} style="margin-left:15%;">
+                                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                                                                                        <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                                                                                        <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+                                                                                      </svg></div><div id="viewcount" class="viewcount${blog.blog.blogID}">
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>       
+                                                                        </div>
+                                                                  </div></a>`
+                                                                  fetch('/api/allViewCount').then(res=>res.json()).then(view=>{
+                                                                    if(view){
+                                                                        view.forEach(viewcount=>{
+                                                                            if(viewcount.blogID==blog.blog.blogID){
+                                                                               document.querySelector(`.viewcount${viewcount.blogID}`).textContent=viewcount.viewCount;
+                                                                            }
+                                                                        })
+                                                                     }
+                                                                    })
+                                                            }
+                                                        })
+                                                    }
+                                                })
+                                            }
+                                        })
+                                    }
+                                })
+                            })
+                        }
+                    })
+            }else if(value=="author"){
+                fetch('/api/sortedUser').then(res=>res.json()).then(users=>{
+                    if(users){
+                        users.forEach(user=>{
+                            fetch('/api/alluser_blog').then(res=>res.json()).then(user_blogs=>{
+                                if(user_blogs){
+                                    user_blogs.forEach(user_blog=>{
+                                        if(user.userID==user_blog.userID){
+                                            fetch(`/api/allBlogs?categoryValue=${category}`).then(res=>res.json()).then(blogs=>{
+                                                if(blogs){
+                                                    blogs.forEach(blogData=>{
+                                                        blogData.forEach(blog=>{
+                                                            if(blog.blogID==user_blog.blogID){
+                                                                document.getElementById('blogsList').innerHTML+=`<a href="blogDetail?userid=${userid}&value=${blog.blogID}"><div class="card" style="width: 18rem;">
+                                                                    <img class="imgcard card-img-top" src="/${blog.blogImage}" alt="Card image cap">
+                                                                    <div class="blogDetail">
+                                                                        <div id="name">${blog.blogTitle}</div>
+                                                                        <div class="function">
+                                                                            <div class="d-flex mr-5">
+                                                                                <div id="like"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-heart-fill" viewBox="0 0 16 16">
+                                                                                <path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314"/>
+                                                                                </svg></div><div id="likecount">5</div>
+                                                                            </div>
+                                                                            <div class="d-flex pl-2">
+                                                                                <div id="view" value=${blog.blogID} style="margin-left:15%;">
+                                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                                                                                        <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                                                                                        <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+                                                                                      </svg></div><div id="viewcount" class="viewcount${blog.blogID}">20</div>
+                                                                            </div>
+                                                                        </div>       
+                                                                        </div>
+                                                                  </div></a>`
+                                                                  fetch('/api/allViewCount').then(res=>res.json()).then(view=>{
+                                                                    if(view){
+                                                                        view.forEach(viewcount=>{
+                                                                            if(viewcount.blogID==blog.blogID){
+                                                                               document.querySelector(`.viewcount${viewcount.blogID}`).textContent=viewcount.viewCount;
+                                                                            }
+                                                                        })
+                                                                     }
+                                                                    })
+                                                            }
+                                                        })
+                                                        
+                                                    })
+                                                }
+                                            })
+                                        }
+                                        
+                                        
+                                    })
+                                }
+                            })
+                        })
+                    }
+                })
+            }
+            }catch(err){
+                console.log(err);
+            }
+        }
+    }
+    document.getElementById('searchBox').addEventListener("keyup",()=>{
+        document.getElementById('searchResults').innerHTML="";
+        
+        let search = document.getElementById('searchBox').value;
+        console.log(search);
+        if(search==""){
+            return
+        }else{
+          fetch('/api/blogsAndUsers').then(res=>res.json()).then(datas=>{
+            if(datas){
+              console.log(datas);
+              // let i=0;
+              datas[0].forEach(element => {
+                let checking=element.blogTitle.toLowerCase().includes(search.toLowerCase());
+                if(checking){
+                  document.getElementById('searchResults').innerHTML+=`<a href="/blogDetail?value=${element.blogID}&userid=${urlParams.get('value')}" style="text-decoration: none;"><div class="d-flex justify-content-between result"><h6>${element.blogTitle}</h6><h6>Blogs</h6></div></a>`
+                }   
+              });
+             
+            }else{
+              console.log('no data');
+            }
+          })
+        }
+      
+    })
+   
+    </script>
+</body>
+</html>

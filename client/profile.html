@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- Vue.js -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./styles.css"> 
+
+</head>
+<body>
+    <div id="app">
+        <header-component></header-component>
+    <main>
+        <div class="area">
+            <div class="bbox mainprofile">
+                <div class="profile-image" id="profile-image">
+                        <img src="" alt="profileImage" id="images">
+                    </div>
+                    <div class="info">
+                        <strong> <h2 id="name"></h2></strong>
+                        <h5 id="email"></h5>
+                    </div>
+                    <div class="data">
+                        <div class="follower">
+                            <div id="followers">35</div>
+                            <div class="text">Followers</div>
+                        </div>
+                        <div class="following">
+                            <div id="followings">4</div>
+                            <div class="text">Followings</div>
+                        </div>
+                        <div class="uploads">
+                            <div id="upload">3</div>
+                            <div class="text">Uploads</div>
+                        </div>
+                    </div>
+                    <div class="description" id="description">
+                       
+                    </div>
+                    <div class="edit" id="editbtn">
+                        <a href="/editProfilePage">
+                        <button type="button"  class="btn btn-primary btn-lg">Edit Profile</button>
+                        </a>
+                    </div>
+                </div>
+             
+                <div class="bbox blogs">
+                    <div class="blogHeader">
+                        <div class="header">
+                            <div class="nav-item"><a href="/profilegallary">Gallery</a></div>
+                            <div class="nav-item">Collection</div>
+                            <div class="nav-item">Favourites</div>
+                        </div>
+                    </div>
+                    <div class="blogArea" id="blogsData">
+                        <!--  -->
+                  
+                    </div>
+                
+        </div>
+    </main>
+        <footer-component></footer-component>
+  
+    </div>
+    <!-- External Scripts -->
+    <script src="./header.js"></script>
+    <script src="./footer.js"></script> 
+    
+    <script>
+        new Vue({
+            el:"#app",
+        });
+
+        // Handle URL Parameters (Ensure #userid exists or remove this section)
+        const urlParams = new URLSearchParams(window.location.search);
+        let userid;
+        let originalUser;
+       if(urlParams.get('value')&&urlParams.get('userid')){document.getElementById('editbtn').style.display="none";userid=urlParams.get('userid');originalUser=urlParams.get('value')}
+       else {userid=urlParams.get('value');originalUser=urlParams.get('value')};
+        const useridElement = document.getElementById('userid');
+        
+        fetch(`/api/selectedUser?userid=${userid}`).then(res=>res.json()).then(users=>{
+            if(users){
+                users.forEach(user=>{
+                    fetch('/api/alluser_blog').then(res=>res.json()).then(user_blogs=>{
+                        if(user_blogs){
+                            user_blogs.forEach(user_blog=>{
+                                if(userid==user_blog.userID){
+                                    fetch('/api/allBlogs?categoryValue=0').then(res=>res.json()).then(blogs=>{
+                                        if(blogs){
+                                            
+                                            blogs.forEach(blogData=>{
+                                                blogData.forEach(blog=>{
+
+                                               
+                                                if(blog.blogID==user_blog.blogID){
+                                                    document.getElementById('blogsData').innerHTML+=`<a href="blogDetail?value=${blog.blogID}&userid=${originalUser}"><div class="card" style="width: 18rem;">
+                                                        <img class="imgcard card-img-top" src="/${blog.blogImage}" alt="Card image cap">
+                                                        <div class="blogDetail">
+                                                            <div id="name">${blog.blogTitle}</div>
+                                                            <div class="function">
+                                                                <div class="d-flex ">
+                                                                    <div id="like"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-heart-fill mr-5" viewBox="0 0 16 16">
+                                                                    <path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314"/>
+                                                                    </svg></div><div id="likecount">5</div>
+                                                                </div>
+                                                                <div class="d-flex">
+                                                                    <div class="view mr-5" value="${blog.blogID}" style="margin-left:15%;">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" fill="currentColor" class="bi bi-eye-fill mr-5" viewBox="0 0 16 16">
+                                                                            <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                                                                            <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+                                                                          </svg></div><div class="viewcount${blog.blogID}" id="viewcount"></div>
+                                                                </div>
+                                                            </div>       
+                                                            </div>
+                                                      </div></a>`;
+                                                      fetch('/api/allViewCount').then(res=>res.json()).then(view=>{
+                                                        if(view){
+                                                            view.forEach(viewcount=>{
+                                                                if(viewcount.blogID==blog.blogID){
+                                                                   document.querySelector(`.viewcount${viewcount.blogID}`).textContent=viewcount.viewCount;
+                                                                }
+                                                            })
+                                                         }
+                                                        })
+                                                    
+                                                    }    
+                                                })
+                                            })
+                                        }
+                                    })
+                                }
+                                
+                                
+                            })
+                        }else{
+                            document.getElementById('blogList').innerHTML="<h1>No Blogs are Aviable</h1>";
+                        }
+                    })
+                })
+            }
+        })
+        fetch('/api/allUser').then(res=>res.json()).then(result=>{
+            if(result){
+                result.forEach(user=>{
+                    if(user.userID==userid){
+                        document.getElementById('name').innerText=user.userName;
+                        //document.getElementById('author').innerText=user.userName;
+                        document.getElementById('email').innerText=user.userEmail;
+                    }
+                })
+            }
+        })
+        fetch(`/api/selectedUserProfile?userid=${urlParams.get('value')}`).then(res=>res.json()).then(result=>{
+            if(result){
+                document.getElementById('images').src=result.userPhoto;
+                document.getElementById('description').innerText=result.userDescription;
+            }
+        })
+        // For underline effect on navbar
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('mouseover', () => {
+                document.querySelectorAll('.nav-item').forEach(el => el.style.borderBottom = "none");
+                item.style.borderBottom = "2px solid #000"; 
+                console.log('Clicked on:', item.textContent);
+            });
+        });
+        
+        //for taking auth user
+        
+    </script>
+</body>
+</html>
